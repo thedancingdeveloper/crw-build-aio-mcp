@@ -39,6 +39,7 @@ IMAGES = {
     "camofox": ["camofox-browser"],
     "chrome-stealth": [],
     "searxng": ["searxng", "searxng-base"],
+    "wreq-python": ["wreq-python"],
 }
 def files(pattern):
     return sorted(os.path.relpath(p, root) for p in glob.glob(f"{root}/{pattern}", recursive=True) if os.path.isfile(p))

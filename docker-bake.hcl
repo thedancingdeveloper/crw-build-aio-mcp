@@ -25,12 +25,14 @@ variable "CTX_CRW" { default = "src/crw" }
 variable "CTX_CAMOFOX_BROWSER" { default = "src/camofox-browser" }
 variable "CTX_SEARXNG" { default = "src/searxng" }
 variable "CTX_SEARXNG_BASE" { default = "src/searxng-base" }
+variable "CTX_WREQ_PYTHON" { default = "src/wreq-python" }
 
 variable "SHA_CRW" { default = "" }
 variable "SHA_CAMOUFOX" { default = "" }
 variable "SHA_CAMOFOX_BROWSER" { default = "" }
 variable "SHA_SEARXNG" { default = "" }
 variable "SHA_SEARXNG_BASE" { default = "" }
+variable "SHA_WREQ_PYTHON" { default = "" }
 
 variable "CAMOUFOX_VERSION" { default = "" }
 variable "CAMOUFOX_RELEASE" { default = "" }
@@ -164,4 +166,19 @@ target "searxng" {
   }
   tags = image("searxng")
   output = output("searxng")
+}
+
+# Python wheels of wreq-python (our fork), the Python bindings to wreq, the
+# library behind crw's impersonated-http tier. Nothing in the stack runs them
+# yet, so it is not in the default group: `just build-wreq-python` builds it,
+# and CI publishes it with the rest. The image holds only /wheels/*.whl.
+target "wreq-python" {
+  inherits = ["_common"]
+  context  = "docker/wreq-python"
+  contexts = {
+    wreq-python = CTX_WREQ_PYTHON
+  }
+  labels = oci("https://github.com/thedancingdeveloper/wreq-python", SHA_WREQ_PYTHON)
+  tags   = image("wreq-python")
+  output = output("wreq-python")
 }

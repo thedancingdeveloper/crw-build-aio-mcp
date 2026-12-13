@@ -63,13 +63,14 @@ ensure_env() {
 }
 
 # name|git url — every upstream checks out its default branch unless
-# <NAME>_REF is set (e.g. CAMOUFOX_REF=v152.0.4-beta.28).
+# <NAME>_REF is set (e.g. CAMOUFOX_REF=v152.0.4-beta.28) or patches/<name>/UPSTREAM pins it.
 SOURCES=(
   "crw|https://github.com/fastcrw/crw.git"
   "camoufox|https://github.com/daijro/camoufox.git"
   "camofox-browser|https://github.com/jo-inc/camofox-browser.git"
   "searxng|https://github.com/searxng/searxng.git"
   "searxng-base|https://codeberg.org/searxng/base.git"
+  "wreq-python|https://github.com/thedancingdeveloper/wreq-python.git"
 )
 
 env_name() { echo "$1" | tr 'a-z-' 'A-Z_'; }
@@ -81,10 +82,15 @@ src_dir() {
   echo "${!var:-$SRC/$1}"
 }
 
+# <NAME>_REF wins; otherwise patches/<name>/UPSTREAM pins the commit our
+# patches were last refreshed against, so a new upstream commit can't break them.
 src_ref() {
-  local var
+  local var pin
   var="$(env_name "$1")_REF"
-  echo "${!var:-}"
+  pin="$ROOT/patches/$1/UPSTREAM"
+  if [[ -n "${!var:-}" ]]; then echo "${!var}"
+  elif [[ -f "$pin" ]]; then head -n1 "$pin"
+  fi
 }
 
 src_sha() { git -C "$(src_dir "$1")" rev-parse HEAD; }
