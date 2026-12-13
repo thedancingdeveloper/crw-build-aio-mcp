@@ -84,6 +84,7 @@ A search goes through SearXNG to public search engines without a browser, so onl
 | `push` | `build-all`, then push to `$REGISTRY` |
 | `build-camoufox [arch]` | only the Camoufox zip in `~/.crw/dist` |
 | `build-mcp` | native `bin/crw-mcp` (proxy-only build) |
+| `build-wreq-python [arch]` | only the wreq-python wheel image (see **wreq-python**) |
 | `fetch` | clone any missing upstream into `~/.crw/src` |
 | `update` | fast-forward every upstream, then `build` |
 | `install`, `install-claude`, `install-codex`, `install-antigravity` `[--dry-run] [--yes]` | register the MCP server with all three, Claude only, Codex only, or Antigravity only |
@@ -99,6 +100,9 @@ A search goes through SearXNG to public search engines without a browser, so onl
   - `CRW_HOME=/path` in `.env` keeps them somewhere else. A checkout from before this move can run `mkdir -p ~/.crw && mv src dist .stamps ~/.crw/` instead of cloning and building again.
   - `<NAME>_REF` checks out something else, e.g. `CAMOUFOX_REF=v152.0.4-beta.28`.
   - `SRC_<NAME>=/path` uses an existing checkout instead of cloning.
+- **wreq-python:** [our fork](https://github.com/thedancingdeveloper/wreq-python) of the Python bindings to wreq, the Rust library the `impersonated-http` tier uses inside crw.
+  - It is cloned and updated with the other upstreams (`WREQ_PYTHON_REF`, `SRC_WREQ_PYTHON`).
+  - `docker/wreq-python` builds its wheels with maturin (one `abi3` wheel for CPython 3.11+, per arch) into an image that holds only `/wheels`. Nothing in the stack runs it yet, so `just build` leaves it out; `just build-wreq-python` builds it, and CI publishes it as `crw-config-wreq-python`.
 - **Camoufox:** `scripts/build-camoufox.sh` runs upstream's own builder image (`browser/Dockerfile`) and writes `~/.crw/dist/camoufox-<ver>-lin.<arch>.zip`.
   - The builder runs as linux/amd64 and cross-compiles to arm64 or x86_64, which is the path upstream tests.
   - Its base image is pinned to `ubuntu:24.04` because `26.04`'s tar fails under Rosetta.

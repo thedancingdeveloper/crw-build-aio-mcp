@@ -51,6 +51,11 @@ build-mcp:
     @source scripts/lib.sh && cd "$(src_dir crw)" && cargo build --quiet --release --locked -p crw-mcp --no-default-features
     @source scripts/lib.sh && mkdir -p bin && cp "$(src_dir crw)/target/release/crw-mcp" bin/crw-mcp
 
+# Build wreq-python's wheels into an image (crw-config/wreq-python:local)
+build-wreq-python arch=host_arch:
+    scripts/fetch-sources.sh --quiet wreq-python
+    scripts/build-images.sh {{ arch }} wreq-python
+
 [private]
 _build arch: fetch
     scripts/prep-sources.sh

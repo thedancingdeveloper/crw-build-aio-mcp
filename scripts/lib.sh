@@ -70,6 +70,7 @@ SOURCES=(
   "camofox-browser|https://github.com/jo-inc/camofox-browser.git"
   "searxng|https://github.com/searxng/searxng.git"
   "searxng-base|https://codeberg.org/searxng/base.git"
+  "wreq-python|https://github.com/thedancingdeveloper/wreq-python.git"
 )
 
 env_name() { echo "$1" | tr 'a-z-' 'A-Z_'; }
